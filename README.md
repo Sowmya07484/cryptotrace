@@ -1,4 +1,4 @@
-&#x20;\<p align="center">   \<img src="assets/cryptotrace-hero.webp" alt="CryptoTrace - Blockchain Investigation" width="100%"> \</p>
+&#x20;\<p align="center">   \<img src="assets/hero.webp" alt="CryptoTrace - Blockchain Investigation" width="100%"> \</p>
 
 \<p align="center">   \*\*Trace. Understand. Connect. Assess.\*\*
 
