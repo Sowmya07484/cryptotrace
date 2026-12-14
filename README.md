@@ -3,9 +3,7 @@
 </p>
 
 <p align="center">
-
-**Trace. Understand. Connect. Assess.**
-
+ 
 A blockchain investigation platform for tracing cryptocurrency transactions, exploring connected wallets and generating analytical intelligence for crypto fraud investigations.
 
 **Smart India Hackathon 2026 | SIH 26183**
