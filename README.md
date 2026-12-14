@@ -367,7 +367,20 @@ The current prototype does not claim complete multi-chain tracing, direct NCRP o
 
 ## 16. Project Links
 
-\<p align="center">   \<a href="[https://github.com/Sowmya07484/cryptotrace](https://github.com/Sowmya07484/cryptotrace)">     \<img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github\&logoColor=white)" />   \</a>   \<a href="[https://cryptotrace-one.vercel.app/](https://cryptotrace-one.vercel.app/)">     \<img src="[https://img.shields.io/badge/Live-Demo-2563EB?style=for-the-badge&logo=vercel&logoColor=white](https://img.shields.io/badge/Live-Demo-2563EB?style=for-the-badge\&logo=vercel\&logoColor=white)" />   \</a>   \<a href="[https://etherscan.io/](https://etherscan.io/)">     \<img src="[https://img.shields.io/badge/Ethereum-Explorer-627EEA?style=for-the-badge&logo=ethereum&logoColor=white](https://img.shields.io/badge/Ethereum-Explorer-627EEA?style=for-the-badge\&logo=ethereum\&logoColor=white)" />   \</a>   \<a href="[https://github.com/dawsbot/eth-labels](https://github.com/dawsbot/eth-labels)">     \<img src="[https://img.shields.io/badge/eth--labels-Dataset-6C5CE7?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/eth--labels-Dataset-6C5CE7?style=for-the-badge\&logo=github\&logoColor=white)" />   \</a> \</p>
+<p align="center">
+  <a href="https://github.com/Sowmya07484/cryptotrace">
+    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" />
+  </a>
+  <a href="https://cryptotrace-one.vercel.app/">
+    <img src="https://img.shields.io/badge/Live-Demo-2563EB?style=for-the-badge&logo=vercel&logoColor=white" />
+  </a>
+  <a href="https://etherscan.io/">
+    <img src="https://img.shields.io/badge/Ethereum-Explorer-627EEA?style=for-the-badge&logo=ethereum&logoColor=white" />
+  </a>
+  <a href="https://github.com/dawsbot/eth-labels">
+    <img src="https://img.shields.io/badge/eth--labels-Dataset-6C5CE7?style=for-the-badge&logo=github&logoColor=white" />
+  </a>
+</p>
 
 ## 17. Disclaimer
 
