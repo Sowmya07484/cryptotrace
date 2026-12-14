@@ -1,308 +1,155 @@
-# 🔎 CryptoTrace
+&#x20;\<p align="center">   \<img src="assets/cryptotrace-hero.webp" alt="CryptoTrace - Blockchain Investigation" width="100%"> \</p>
 
-### Blockchain Wallet Investigation & Multi-Hop Risk Intelligence Platform
+\<p align="center">   \*\*Trace. Understand. Connect. Assess.\*\*
 
-<p align="center">
+An Ethereum wallet investigation platform for exploring transaction flows, connected wallets, entity labels and explainable risk indicators.
 
-**Trace. Understand. Connect. Assess.**
+\</p>
 
-CryptoTrace is a blockchain investigation platform designed to transform raw Ethereum transaction data into an explainable investigation graph containing wallet relationships, transaction flows, entity intelligence, behavioural patterns, and wallet-level risk indicators.
-
-</p>
+\<p align="center">   \<a href="[https://github.com/Sowmya07484/cryptotrace](https://github.com/Sowmya07484/cryptotrace)">     \<img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github)" />   \</a>   \<a href="[https://cryptotrace-one.vercel.app/](https://cryptotrace-one.vercel.app/)">     \<img src="[https://img.shields.io/badge/Live-Demo-2563EB?style=for-the-badge&logo=vercel](https://img.shields.io/badge/Live-Demo-2563EB?style=for-the-badge\&logo=vercel)" />   \</a>   \<img src="[https://img.shields.io/badge/Python-FastAPI-009688?style=for-the-badge&logo=fastapi](https://img.shields.io/badge/Python-FastAPI-009688?style=for-the-badge\&logo=fastapi)" />   \<img src="[https://img.shields.io/badge/React-Vite-646CFF?style=for-the-badge&logo=react](https://img.shields.io/badge/React-Vite-646CFF?style=for-the-badge\&logo=react)" /> \</p>
 
 ---
 
-## 🚨 The Problem
+## Overview
 
-Blockchain transactions are public, but **understanding the movement of funds across multiple wallets is difficult**.
+CryptoTrace transforms Ethereum transaction data into an investigation-oriented view of wallet relationships and on-chain activity.
 
-Investigators, analysts, compliance teams, and security researchers often have to manually move between blockchain explorers, transaction pages, wallet addresses, token transfers, and entity information.
+Given a wallet address, the platform retrieves transaction records, discovers connected wallets through bounded multi-hop traversal, constructs a relationship graph, enriches addresses using public labels and generates behavioural and risk indicators.
 
-This makes it difficult to answer questions such as:
+The goal is to make blockchain activity easier to explore and interpret without manually navigating multiple transaction pages.
 
-* Where did funds move?
-* Which wallets are connected?
-* How far does a transaction trail extend?
-* Is a wallet acting as an intermediary?
-* Does an address belong to a known entity?
-* Are there unusual fan-in or fan-out patterns?
-* Which wallets deserve closer investigation?
+## Application Preview
 
-### CryptoTrace brings these signals together into one investigation workflow.
+### Dashboard
 
----
-# 👩‍💻 Team
+\<p align="center">
+&#x20; \<img src="screenshots/dashboard.png" alt="CryptoTrace Dashboard" width="100%">
+\</p>
 
-### Team CryptoTrace
+### Wallet Investigation Graph
 
-| # | Team Member             |
-| - | ----------------------- |
-| 1 | **Sowmya Nali Venkata** |
-| 2 | **Rumiza M Sutar**      |
-| 3 | **Safa Fatima**         |
-| 4 | **Hafsa Nayeem**        |
-| 5 | **Afifa Zareen**        |
-| 6 | **Afifa Ahmed**         |
+\<p align="center">
+&#x20; \<img src="screenshots/investigation-graph.png" alt="CryptoTrace Wallet Investigation Graph" width="100%">
+\</p>
 
-### Team Contribution Areas
+### Wallet Analysis
+
+\<p align="center">
+&#x20; \<img src="screenshots/wallet-analysis.png" alt="CryptoTrace Wallet Analysis" width="100%">
+\</p>
+
+## The Problem
+
+Blockchain transactions are publicly accessible, but following the movement of funds across connected wallets can be difficult.
+
+Investigating wallet activity often involves switching between explorers, transaction records, token transfers and address-label sources.
+
+CryptoTrace brings these investigation steps together in one workflow.
+
+## Core Features
+
+- **Multi-Hop Wallet Tracing:** Explore connected wallets through outgoing transactions across multiple hops.
+- **Transaction Intelligence:** Retrieve normal transactions, internal transactions and ERC-20 token transfers.
+- **Wallet Relationship Graph:** Represent discovered wallet connections through transaction edges.
+- **Entity Identification:** Match known Ethereum addresses using the open-source `eth-labels` dataset.
+- **Behavioural Analysis:** Analyze wallet activity and transaction relationships.
+- **Risk Intelligence:** Generate wallet-level risk factors and scores from analytical signals.
+- **Investigation Dashboard:** Explore transaction data, connected wallets and analytical results in one interface.
+
+## Investigation Workflow
 
 ```text
-Blockchain & Backend
-        +
-Frontend & Dashboard
-        +
-Investigation Logic
-        +
-Analytics & Risk Intelligence
-        +
-Research & Documentation
-        +
-Testing & Presentation
+Ethereum Wallet Address
+          |
+          v
+    Etherscan API V2
+          |
+          v
+  Transaction Retrieval
+          |
+    +-----+------+
+    |     |      |
+    v     v      v
+  Normal Internal ERC-20
+   Txns    Txns Transfers
+    |     |      |
+    +-----+------+
+          |
+          v
+   Multi-Hop Traversal
+          |
+          v
+  Wallet Relationship Graph
+          |
+    +-----+------+
+    |     |      |
+    v     v      v
+  Entity Behaviour Wallet
+  Lookup Analysis Analysis
+    |     |      |
+    +-----+------+
+          |
+          v
+     Risk Factors
+          |
+          v
+    Wallet Risk Scores
+          |
+          v
+ Investigation Dashboard
 ```
 
----
-
-# 💡 Our Solution
-
-CryptoTrace accepts an Ethereum wallet address and performs a **real-data multi-hop investigation**.
+## System Architecture
 
 ```text
-                    ┌──────────────────────┐
-                    │   Ethereum Wallet    │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │ Blockchain Data      │
-                    │ Collection           │
-                    └──────────┬───────────┘
-                               │
-              ┌────────────────┼────────────────┐
-              ▼                ▼                ▼
-       Transactions       Token Transfers   Internal Txns
-              │                │                │
-              └────────────────┼────────────────┘
-                               ▼
-                    ┌──────────────────────┐
-                    │ Multi-Hop Tracing    │
-                    │ Graph Construction   │
-                    └──────────┬───────────┘
-                               │
-             ┌─────────────────┼─────────────────┐
-             ▼                 ▼                 ▼
-       Entity Analysis   Behaviour Analysis   Risk Analysis
-             │                 │                 │
-             └─────────────────┼─────────────────┘
-                               ▼
-                    ┌──────────────────────┐
-                    │ Investigation        │
-                    │ Dashboard            │
-                    └──────────────────────┘
+       React + Vite Frontend
+                |
+             REST API
+                |
+                v
+          FastAPI Backend
+                |
+       +--------+---------+
+       |        |         |
+       v        v         v
+   Etherscan  Entity   Analytics
+     API     Dataset    Engine
+       |        |         |
+       v        v         v
+   Ethereum  eth-labels Behaviour +
+   Activity   CSV Data   Risk Analysis
+       |        |         |
+       +--------+---------+
+                |
+                v
+       Investigation Results
+                |
+                v
+          Dashboard UI
 ```
 
----
+## Technology Stack
 
-# ⚡ Key Features
+| Layer               | Technologies                                       |
+| ------------------- | -------------------------------------------------- |
+| Frontend            | React, Vite, JavaScript, CSS                       |
+| Backend             | Python, FastAPI, Uvicorn                           |
+| API                 | REST API                                           |
+| Blockchain          | Ethereum Mainnet                                   |
+| Blockchain Data     | Etherscan API V2                                   |
+| Entity Intelligence | eth-labels dataset                                 |
+| Analytics           | Behavioural analysis, risk factors, wallet scoring |
+| Deployment          | Vercel                                             |
 
-### 🔗 Multi-Hop Wallet Tracing
+## Investigation API
 
-Investigate connected wallets across multiple transaction hops and construct a relationship graph from actual Ethereum activity.
-
-### 📊 Transaction Intelligence
-
-Analyze:
-
-* Normal Ethereum transactions
-* Internal transactions
-* ERC-20 token transfers
-* Incoming and outgoing activity
-* Transaction relationships
-* Counterparty connections
-
-### 🕸️ Investigation Graph
-
-Visualize wallet-to-wallet relationships and follow the movement of funds across the investigation network.
-
-### 🏷️ Entity Identification
-
-Match addresses against a public Ethereum address-label dataset to identify known entities where available.
-
-### 🧠 Behavioural Analysis
-
-Generate wallet-level behavioural indicators such as:
-
-* Incoming activity
-* Outgoing activity
-* Activity direction
-* Unique counterparties
-* Asset diversity
-* Active periods
-* Fan-in patterns
-* Fan-out patterns
-* Intermediary behaviour
-
-### ⚠️ Risk Intelligence
-
-CryptoTrace calculates explainable wallet-level risk indicators based on observed on-chain behaviour.
-
-Risk factors can include:
-
-* High transaction activity
-* High counterparty count
-* High asset diversity
-* Incoming dominance
-* Outgoing dominance
-* Fan-in behaviour
-* Fan-out behaviour
-* Intermediary behaviour
-* Known entity indicators
-
-### 💰 Asset & Value Analysis
-
-Transactions are grouped by asset so that different assets are not incorrectly combined into a single monetary value.
-
-### 🔍 Investigation Dashboard
-
-The dashboard brings the complete investigation together:
-
-```text
-Wallet
-  ↓
-Transactions
-  ↓
-Connected Wallets
-  ↓
-Relationship Graph
-  ↓
-Entities
-  ↓
-Behaviour
-  ↓
-Risk Factors
-  ↓
-Wallet Risk Scores
-  ↓
-Investigation Insights
-```
-
----
-
-# 🏗️ System Architecture
-
-```text
-                         USER
-                           │
-                           ▼
-                 ┌───────────────────┐
-                 │ React + Vite UI   │
-                 └─────────┬─────────┘
-                           │
-                           │ REST API
-                           ▼
-                 ┌───────────────────┐
-                 │ FastAPI Backend   │
-                 └─────────┬─────────┘
-                           │
-              ┌────────────┼────────────┐
-              │            │            │
-              ▼            ▼            ▼
-        ┌──────────┐ ┌───────────┐ ┌────────────┐
-        │ Etherscan│ │ Entity    │ │ Analytics  │
-        │ API V2   │ │ Dataset   │ │ Engine     │
-        └────┬─────┘ └─────┬─────┘ └──────┬─────┘
-             │             │              │
-             ▼             ▼              ▼
-        Ethereum       Address Labels   Behaviour +
-        On-Chain Data                    Risk Analysis
-              \            |             /
-               \           |            /
-                └───────────┼───────────┘
-                            ▼
-                  Investigation Result
-```
-
----
-
-# 🧩 Investigation Pipeline
-
-```text
-1. Wallet Input
-      ↓
-2. Blockchain Data Retrieval
-      ↓
-3. Transaction Normalization
-      ↓
-4. Connected Wallet Discovery
-      ↓
-5. Multi-Hop Traversal
-      ↓
-6. Relationship Graph Creation
-      ↓
-7. Entity Lookup
-      ↓
-8. Behavioural Analysis
-      ↓
-9. Risk Factor Generation
-      ↓
-10. Wallet Risk Scoring
-      ↓
-11. Dashboard Visualization
-```
-
----
-
-# 🛠️ Technology Stack
-
-## Frontend
-
-* React
-* Vite
-* JavaScript
-* CSS
-* Interactive investigation dashboard
-* Graph-based relationship visualization
-
-## Backend
-
-* Python
-* FastAPI
-* Uvicorn
-* REST API architecture
-
-## Blockchain Data
-
-* Ethereum Mainnet
-* Etherscan API V2
-* Normal transactions
-* Internal transactions
-* ERC-20 token transfers
-
-## Intelligence Layer
-
-* Multi-hop wallet traversal
-* Wallet behaviour analysis
-* Entity identification
-* Risk factor generation
-* Wallet risk scoring
-* Asset-level value analysis
-
-## Data
-
-* Ethereum address/entity labels
-* Live blockchain transaction data
-* No hardcoded blockchain transaction results
-
----
-
-# 📡 API
-
-### Investigation Endpoint
+**Endpoint**
 
 ```http
 POST /investigate
 ```
 
-### Request
+**Example request**
 
 ```json
 {
@@ -311,9 +158,7 @@ POST /investigate
 }
 ```
 
-### Response
-
-The investigation response contains:
+**Response structure**
 
 ```text
 wallet_address
@@ -326,75 +171,43 @@ tracing
 analytics
 ```
 
-The analytics layer includes:
+The analytics object includes:
+
+- `behavioral_analysis`
+- `entity_analysis`
+- `wallet_behavior`
+- `risk_factors`
+- `wallet_risks`
+
+Interactive API documentation is available at `/docs`.
+
+## Data Sources
+
+**Ethereum Mainnet**
+
+Public blockchain activity used for wallet investigation.
+
+[ethereum.org](https://ethereum.org/)
+
+**Etherscan API V2**
+
+Used to retrieve normal transactions, internal transactions and ERC-20 token transfers.
+
+[API Documentation](https://docs.etherscan.io/)
+
+**eth-labels**
+
+An open-source Ethereum address-label dataset used for known-entity identification.
+
+[GitHub – eth-labels](https://github.com/dawsbot/eth-labels)
+
+Dataset location:
 
 ```text
-Behavioural Analysis
-Entity Analysis
-Wallet Behaviour
-Risk Factors
-Wallet Risks
+backend/data/eth-labels/data/csv/accounts.csv
 ```
 
----
-
-# 🔗 Data Sources & Datasets
-
-## 1. Etherscan API V2
-
-CryptoTrace uses Etherscan as its blockchain data source for Ethereum on-chain activity.
-
-It provides access to transaction, internal transaction, token transfer, address metadata, and other blockchain information.
-
-🔗 [Etherscan API](https://etherscan.io/apis)
-
-🔗 [Etherscan API Documentation](https://docs.etherscan.io/)
-
-Etherscan API V2 provides a unified API architecture for Ethereum and other supported EVM chains.
-
----
-
-## 2. Ethereum Mainnet
-
-CryptoTrace investigates **actual Ethereum Mainnet activity** rather than using fabricated wallet or transaction examples.
-
-🔗 [Ethereum](https://ethereum.org/)
-
----
-
-## 3. Ethereum Address Labels Dataset
-
-CryptoTrace uses the open-source `eth-labels` dataset for entity identification and address labelling.
-
-🔗 [dawsbot/eth-labels](https://github.com/dawsbot/eth-labels)
-
-The dataset provides labeled cryptocurrency addresses and tokens across Ethereum and other EVM ecosystems.
-
-### Used for
-
-```text
-Wallet Address
-      ↓
-Entity Lookup
-      ↓
-Known Entity / Unknown
-      ↓
-Entity Name + Name Tag
-```
-
-### Dataset integration
-
-The project uses the address-label data available under:
-
-```text
-backend/data/eth-labels/
-```
-
-Relevant data includes account and token label information.
-
----
-
-# 📁 Project Structure
+## Project Structure
 
 ```text
 cryptotrace/
@@ -405,83 +218,61 @@ cryptotrace/
 │   │   ├── models/
 │   │   └── services/
 │   │       ├── blockchain.py
-│   │       ├── tracer.py
-│   │       └── entity.py
+│   │       └── tracer.py
+│   │
+│   ├── intelligence/
+│   │   ├── behavioral_analysis.py
+│   │   ├── entity/
+│   │   ├── wallet_behavior.py
+│   │   ├── risk_factors.py
+│   │   └── risk_scoring.py
 │   │
 │   ├── data/
 │   │   └── eth-labels/
-│   │
-│   ├── .env
-│   └── requirements.txt
+│   ├── requirements.txt
+│   └── .env
 │
 ├── src/
-│   ├── pages/
-│   │   └── InvestigatorDashboard.jsx
 │   ├── components/
+│   ├── pages/
 │   └── ...
 │
 ├── public/
-│
+├── assets/
+├── screenshots/
 ├── package.json
 ├── vite.config.js
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
-> 🔐 API keys and secrets are stored through environment variables and should never be committed to the repository.
+## Getting Started
 
----
+### Prerequisites
 
-# 🚀 Getting Started
+- Python 3.x
+- Node.js and npm
+- Git
+- Etherscan API key
 
-## Prerequisites
-
-Make sure you have:
-
-* Python 3.x
-* Node.js
-* npm
-* Git
-* An Etherscan API key
-
----
-
-## 1. Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Sowmya07484/cryptotrace.git
 cd cryptotrace
 ```
 
----
-
-# 🐍 Backend Setup
+### 2. Backend Setup
 
 ```bash
 cd backend
-```
 
-Create a virtual environment:
-
-```bash
 python3 -m venv venv
-```
-
-Activate it:
-
-### macOS / Linux
-
-```bash
 source venv/bin/activate
-```
 
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file:
+Create a `.env` file inside `backend/`:
 
 ```env
 ETHERSCAN_API_KEY=your_api_key_here
@@ -505,187 +296,69 @@ API documentation:
 http://127.0.0.1:8000/docs
 ```
 
----
+### 3. Frontend Setup
 
-# ⚛️ Frontend Setup
-
-From the project root:
+Open another terminal at the project root:
 
 ```bash
 npm install
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Open the URL displayed by Vite.
+Open the local URL displayed by Vite.
+
+## Current Investigation Limits
+
+- Traversal depth is controlled by `max_hops`.
+- The current implementation retrieves up to 20 records per transaction category for each wallet.
+- A maximum of 10 wallets are queued per next hop.
+- Wallet discovery follows outgoing transactions.
+- Entity identification depends on the coverage of the local address-label dataset.
+
+The resulting graph is not necessarily a complete representation of every transaction associated with an address.
+
+## Future Scope
+
+- Multi-chain wallet investigations
+- Expanded address intelligence datasets
+- Advanced graph analytics
+- Temporal transaction analysis
+- Investigation reports and exports
+- Watchlists and continuous monitoring
+- Case management and collaboration
+- Improved transaction ingestion and pagination
+- Advanced anomaly detection
+
+## Team CryptoTrace
+
+| # | Team Member         |
+| - | ------------------- |
+| 1 | Sowmya Nali Venkata |
+| 2 | Rumiza M Sutar      |
+| 3 | Safa Fatima         |
+| 4 | Hafsa Nayeem        |
+| 5 | Afifa Zareen        |
+| 6 | Afifa Ahmed         |
+
+## Project Links
+
+- **GitHub:** [Sowmya07484/cryptotrace](https://github.com/Sowmya07484/cryptotrace)
+- **Live Application:** [CryptoTrace](https://cryptotrace-one.vercel.app/)
+- **Etherscan:** [etherscan.io](https://etherscan.io/)
+- **Entity Dataset:** [eth-labels](https://github.com/dawsbot/eth-labels)
+
+## Disclaimer
+
+CryptoTrace is a research and hackathon project intended for educational and analytical purposes.
+
+Its risk scores and behavioural indicators are analytical signals, not definitive accusations or proof of illicit activity. A high-risk score should be treated as a reason for further investigation, not a conclusion about a wallet owner.
 
 ---
 
-# 🧪 Example Investigation
+\<p align="center">
 
-Enter an Ethereum wallet address into CryptoTrace.
-
-For example:
-
-```text
-Wallet Address
-      ↓
-Set Maximum Hops
-      ↓
-Investigate
-      ↓
-Retrieve Blockchain Data
-      ↓
-Discover Connected Wallets
-      ↓
-Construct Relationship Graph
-      ↓
-Identify Known Entities
-      ↓
-Analyze Behaviour
-      ↓
-Generate Risk Factors
-      ↓
-Calculate Wallet Risk
-      ↓
-Explore Investigation Dashboard
-```
-
----
-
-# 🛡️ Design Principles
-
-### Real Data First
-
-CryptoTrace is designed around actual on-chain blockchain data.
-
-### Explainable Risk
-
-Risk indicators are derived from observable wallet behaviour rather than producing an unexplained black-box result.
-
-### Multi-Hop Investigation
-
-The platform goes beyond examining a single wallet and explores connected wallet relationships.
-
-### Modular Architecture
-
-Blockchain retrieval, tracing, entity intelligence, and analytics are separated into dedicated backend services.
-
-### Investigation-Centric UX
-
-The interface is designed around an investigator's workflow rather than simply displaying raw blockchain transactions.
-
----
-
-# 📈 Future Scope
-
-CryptoTrace can be extended into a broader blockchain investigation platform.
-
-Potential future directions include:
-
-* Multi-chain investigations
-* Advanced graph analytics
-* Temporal transaction analysis
-* More comprehensive entity intelligence
-* Custom investigation reports
-* Watchlists and continuous monitoring
-* Investigation case management
-* Advanced anomaly detection
-* ML-assisted risk intelligence
-* Collaboration between investigators
-* Larger address intelligence datasets
-* Automated investigation alerts
-
----
-
-# 🎯 Why CryptoTrace?
-
-```text
-Traditional Explorer
-        │
-        ├── Transaction lookup
-        ├── Individual address view
-        └── Manual investigation
-                │
-                ▼
-             CryptoTrace
-                │
-        ┌───────┼────────┐
-        ▼       ▼        ▼
-     Trace   Analyze   Assess
-        │       │        │
-        └───────┼────────┘
-                ▼
-       Investigation Graph
-                +
-       Entity Intelligence
-                +
-       Behaviour Analysis
-                +
-       Risk Intelligence
-```
-
-CryptoTrace turns **raw blockchain activity into an investigation-oriented view of connected wallet behaviour.**
-
----
-
-
-# 🏆 Hackathon Project
-
-**CryptoTrace** is developed as a hackathon project focused on applying blockchain technology to practical investigation and risk-intelligence workflows.
-
-The project demonstrates how publicly available blockchain data can be transformed into a structured investigation system.
-
----
-
-# 🔗 Project Links
-
-### 💻 Source Code
-
-[CryptoTrace GitHub Repository](https://github.com/Sowmya07484/cryptotrace)
-
-### 🌐 Live Application
-
- https://cryptotrace-one.vercel.app/
-
-### 📚 Blockchain Data
-
-[Etherscan](https://etherscan.io/)
-
-### 📊 Address Intelligence Dataset
-
-[eth-labels](https://github.com/dawsbot/eth-labels)
-
-### ⛓️ Ethereum
-
-[Ethereum.org](https://ethereum.org/)
-
----
-
-# ⚠️ Disclaimer
-
-CryptoTrace is a research and hackathon project intended for educational, analytical, and investigative demonstration purposes.
-
-Risk indicators generated by the platform are **analytical signals, not definitive accusations or proof of illicit activity**.
-
-A high-risk wallet should be treated as a signal for further investigation rather than a conclusion about the wallet owner.
-
----
-
-# ⭐ If You Find CryptoTrace Interesting
-
-Star the repository and follow the project as we continue exploring practical applications of blockchain investigation technology.
-
----
-
-<p align="center">
-
-### 🔎 CryptoTrace
+### CryptoTrace
 
 **Trace the flow. Understand the network. Investigate the risk.**
 
-</p>
+\</p>
