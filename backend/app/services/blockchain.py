@@ -1,205 +1,104 @@
 import asyncio
+import logging
 
 import httpx
+from pydantic import ValidationError
 
-from app.config import ETHERSCAN_API_KEY
+from app.config import etherscan_api_key
 from app.models.transaction import Transaction
 
-
+logger = logging.getLogger(__name__)
 ETHERSCAN_URL = "https://api.etherscan.io/v2/api"
-ETHEREUM_CHAIN_ID = "1"
 
 
-async def _etherscan_request(params: dict):
-    params["chainid"] = ETHEREUM_CHAIN_ID
-    params["apikey"] = ETHERSCAN_API_KEY
+class BlockchainUnavailable(Exception):
+    """The upstream service could not supply usable data."""
 
-    async with httpx.AsyncClient(timeout=20.0) as client:
+
+class BlockchainNotConfigured(Exception):
+    """The upstream service is not configured."""
+
+
+async def _etherscan_request(params: dict, client: httpx.AsyncClient) -> list:
+    key = etherscan_api_key()
+    if not key:
+        raise BlockchainNotConfigured()
+    try:
         response = await client.get(
-            ETHERSCAN_URL,
-            params=params,
+            ETHERSCAN_URL, params={**params, "chainid": "1", "apikey": key}
         )
-
         response.raise_for_status()
-
         data = response.json()
+    except (httpx.HTTPError, ValueError):
+        # HTTP exceptions can contain the URL and API key.
+        raise BlockchainUnavailable() from None
 
-    if (
+    if not isinstance(data, dict):
+        raise BlockchainUnavailable()
+    result = data.get("result")
+    if data.get("status") == "0" and (
         data.get("message") == "No transactions found"
-        or data.get("result") == "No transactions found"
-        or data.get("result") == []
+        or result == "No transactions found"
     ):
         return []
-
-    if data.get("status") != "1":
-        raise RuntimeError(
-            f"Etherscan error: "
-            f"{data.get('message')} | {data.get('result')}"
-        )
-
-    return data["result"]
+    if data.get("status") != "1" or not isinstance(result, list):
+        raise BlockchainUnavailable()
+    return result
 
 
-async def get_normal_transactions(
-    address: str,
-    page: int = 1,
-    offset: int = 20,
-) -> list[Transaction]:
-
-    result = await _etherscan_request(
-        {
-            "module": "account",
-            "action": "txlist",
-            "address": address,
-            "startblock": 0,
-            "endblock": 99999999,
-            "page": page,
-            "offset": offset,
-            "sort": "desc",
-        }
-    )
-
+async def _transactions(address: str, action: str, kind: str, page: int,
+                        offset: int, client: httpx.AsyncClient) -> list[Transaction]:
+    rows = await _etherscan_request({
+        "module": "account", "action": action, "address": address,
+        "startblock": 0, "endblock": 999999999, "page": page,
+        "offset": offset, "sort": "desc",
+    }, client)
     transactions = []
-
-    for tx in result:
-        transactions.append(
-            Transaction(
-                hash=tx["hash"],
-                block_number=int(tx["blockNumber"]),
-                timestamp=int(tx["timeStamp"]),
-                from_address=tx["from"],
-                to_address=tx.get("to") or None,
-                value=tx["value"],
-                asset="ETH",
-                transaction_type="normal",
-                is_error=tx.get("isError") == "1",
-            )
-        )
-
+    try:
+        for row in rows:
+            transactions.append(Transaction(
+                hash=row["hash"], block_number=int(row["blockNumber"]),
+                timestamp=int(row["timeStamp"]), from_address=row["from"],
+                to_address=row.get("to") or None, value=row["value"],
+                asset=(row.get("tokenSymbol") or "ERC20") if kind == "erc20" else "ETH",
+                transaction_type=kind,
+                token_contract=row.get("contractAddress") if kind == "erc20" else None,
+                token_symbol=row.get("tokenSymbol") if kind == "erc20" else None,
+                is_error=row.get("isError") == "1",
+            ))
+    except (KeyError, TypeError, ValueError, ValidationError):
+        raise BlockchainUnavailable() from None
     return transactions
 
 
-async def get_internal_transactions(
-    address: str,
-    page: int = 1,
-    offset: int = 20,
-) -> list[Transaction]:
-
-    result = await _etherscan_request(
-        {
-            "module": "account",
-            "action": "txlistinternal",
-            "address": address,
-            "startblock": 0,
-            "endblock": 99999999,
-            "page": page,
-            "offset": offset,
-            "sort": "desc",
-        }
-    )
-
-    transactions = []
-
-    for tx in result:
-        transactions.append(
-            Transaction(
-                hash=tx["hash"],
-                block_number=int(tx["blockNumber"]),
-                timestamp=int(tx["timeStamp"]),
-                from_address=tx["from"],
-                to_address=tx.get("to") or None,
-                value=tx["value"],
-                asset="ETH",
-                transaction_type="internal",
-                is_error=tx.get("isError") == "1",
-            )
-        )
-
-    return transactions
+async def get_normal_transactions(address: str, page: int = 1, offset: int = 20) -> list[Transaction]:
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        return await _transactions(address, "txlist", "normal", page, offset, client)
 
 
-async def get_erc20_transfers(
-    address: str,
-    page: int = 1,
-    offset: int = 20,
-) -> list[Transaction]:
-
-    result = await _etherscan_request(
-        {
-            "module": "account",
-            "action": "tokentx",
-            "address": address,
-            "startblock": 0,
-            "endblock": 999999999,
-            "page": page,
-            "offset": offset,
-            "sort": "desc",
-        }
-    )
-
-    transactions = []
-
-    for tx in result:
-        transactions.append(
-            Transaction(
-                hash=tx["hash"],
-                block_number=int(tx["blockNumber"]),
-                timestamp=int(tx["timeStamp"]),
-                from_address=tx["from"],
-                to_address=tx.get("to") or None,
-                value=tx["value"],
-                asset=tx.get("tokenSymbol") or "ERC20",
-                transaction_type="erc20",
-                token_contract=tx.get("contractAddress"),
-                token_symbol=tx.get("tokenSymbol"),
-                is_error=False,
-            )
-        )
-
-    return transactions
+async def get_internal_transactions(address: str, page: int = 1, offset: int = 20) -> list[Transaction]:
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        return await _transactions(address, "txlistinternal", "internal", page, offset, client)
 
 
-async def get_transactions(
-    address: str,
-    page: int = 1,
-    offset: int = 20,
-) -> list[Transaction]:
+async def get_erc20_transfers(address: str, page: int = 1, offset: int = 20) -> list[Transaction]:
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        return await _transactions(address, "tokentx", "erc20", page, offset, client)
 
-    normal = await get_normal_transactions(
-        address,
-        page,
-        offset,
-    )
 
-    await asyncio.sleep(0.5)
+def transaction_key(tx: Transaction) -> tuple:
+    return (tx.hash.lower(), tx.from_address.lower(), (tx.to_address or "").lower(),
+            tx.transaction_type, (tx.token_contract or "").lower(), tx.value)
 
-    internal = await get_internal_transactions(
-        address,
-        page,
-        offset,
-    )
 
-    await asyncio.sleep(0.5)
-
-    erc20 = await get_erc20_transfers(
-        address,
-        page,
-        offset,
-    )
-
-    all_transactions = normal + internal + erc20
-
-    unique_transactions = {}
-
-    for tx in all_transactions:
-        key = (
-            tx.hash,
-            tx.from_address.lower(),
-            (tx.to_address or "").lower(),
-            tx.transaction_type,
-            tx.token_contract or "",
-        )
-
-        unique_transactions[key] = tx
-
-    return list(unique_transactions.values())
+async def get_transactions(address: str, page: int = 1, offset: int = 20) -> list[Transaction]:
+    # Reuse connections and preserve the existing pacing of provider requests.
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        records = []
+        for index, (action, kind) in enumerate((
+            ("txlist", "normal"), ("txlistinternal", "internal"), ("tokentx", "erc20"),
+        )):
+            if index:
+                await asyncio.sleep(0.5)
+            records.extend(await _transactions(address, action, kind, page, offset, client))
+    return list({transaction_key(tx): tx for tx in records}.values())

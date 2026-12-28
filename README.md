@@ -390,3 +390,17 @@ Behavioural indicators and risk scores are analytical signals intended to suppor
 **Smart India Hackathon 2026 | SIH 26183**
 
 </p>
+
+## Backend reliability and verification
+
+Initialize the label dataset with `git submodule update --init`. Without it,
+entity labels are unavailable and wallets are reported as unknown. Set
+`ETHERSCAN_API_KEY` in the environment or in the untracked `backend/.env`;
+environment values take precedence.
+
+From `backend/`, run `python -m unittest discover -s tests` and start the API
+with `uvicorn app.main:app`. The tests use mocked provider responses and do
+not require a key. Investigation accepts a 0x-prefixed 40-digit hex address
+and `max_hops` from 0 to 2. Invalid requests return 422; unavailable provider
+data returns 502 and missing configuration returns 503. A trace uses at most
+20 records per transaction category per wallet and at most 10 wallets per hop.

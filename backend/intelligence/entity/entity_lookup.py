@@ -1,5 +1,8 @@
 from pathlib import Path
 import csv
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -23,6 +26,7 @@ def _is_ethereum_address(address: str) -> bool:
         isinstance(address, str)
         and len(address) == 42
         and address.startswith("0x")
+        and all(char in "0123456789abcdefABCDEF" for char in address[2:])
     )
 
 
@@ -30,9 +34,8 @@ def _load_entity_labels() -> dict[str, dict]:
     entity_index = {}
 
     if not ACCOUNTS_FILE.exists():
-        raise FileNotFoundError(
-            f"eth-labels accounts.csv not found: {ACCOUNTS_FILE}"
-        )
+        logger.warning("Entity label dataset unavailable; labels will be unknown")
+        return {}
 
     with ACCOUNTS_FILE.open(
         "r",

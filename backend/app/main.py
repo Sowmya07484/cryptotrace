@@ -1,8 +1,11 @@
+import logging
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.models.investigation import InvestigationRequest
 from app.services.tracer import trace_wallet
+from app.services.blockchain import BlockchainUnavailable, BlockchainNotConfigured
 
 from intelligence.behavioral_analysis import analyze_behavior
 from intelligence.entity.entity_analysis import analyze_entities
@@ -10,6 +13,8 @@ from intelligence.wallet_behavior import analyze_wallet_behavior
 from intelligence.risk_factors import build_risk_factors
 from intelligence.risk_scoring import calculate_wallet_risks
 
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="CryptoTrace Backend",
@@ -110,9 +115,11 @@ async def investigate(request: InvestigationRequest):
 
         return result
 
-    except Exception as e:
-        raise HTTPException(
-            status_code=502,
-            detail=str(e),
-        )
+    except BlockchainNotConfigured:
+        raise HTTPException(status_code=503, detail="Blockchain service is not configured") from None
+    except BlockchainUnavailable:
+        raise HTTPException(status_code=502, detail="Blockchain data is currently unavailable") from None
+    except Exception:
+        logger.exception("Investigation failed")
+        raise HTTPException(status_code=500, detail="Investigation could not be completed") from None
 

@@ -1,13 +1,11 @@
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parents[1]
-ENV_FILE = BASE_DIR / ".env"
+# Environment variables take precedence over local development settings.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
-load_dotenv(ENV_FILE)
 
-ETHERSCAN_API_KEY = os.getenv("ETHERSCAN_API_KEY")
-
-if not ETHERSCAN_API_KEY:
-    raise RuntimeError("ETHERSCAN_API_KEY is missing from .env")
+def etherscan_api_key() -> str | None:
+    return (os.getenv("ETHERSCAN_API_KEY") or "").strip() or None
