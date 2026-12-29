@@ -404,3 +404,20 @@ not require a key. Investigation accepts a 0x-prefixed 40-digit hex address
 and `max_hops` from 0 to 2. Invalid requests return 422; unavailable provider
 data returns 502 and missing configuration returns 503. A trace uses at most
 20 records per transaction category per wallet and at most 10 wallets per hop.
+
+### Request limits, caching and logs
+
+The investigation endpoint allows 10 requests per client per minute and
+returns HTTP 429 with a Retry-After header when the limit is reached. Health
+checks remain available. Client addresses come from the ASGI server, so configure
+trusted proxy settings correctly when deploying behind a reverse proxy.
+
+Public Ethereum transaction results are cached in memory for 30 seconds,
+with up to 512 wallet queries. Concurrent requests for the same wallet and
+pagination share provider work. Failures are not cached. The cache can be
+cleared with `transaction_cache.clear()` when the process needs invalidation.
+
+These limits and the cache apply per process and reset on restart. Multiple
+instances need a shared store for global enforcement. Structured JSON events
+include request IDs, durations, status and provider outcomes. Wallet addresses
+and API keys are excluded from these events.

@@ -1,13 +1,15 @@
 import asyncio
-import logging
+import time
 
 import httpx
 from pydantic import ValidationError
 
 from app.config import etherscan_api_key
+from app.observability import event
+from app.services.cache import AsyncTTLCache
 from app.models.transaction import Transaction
 
-logger = logging.getLogger(__name__)
+transaction_cache = AsyncTTLCache(ttl=30, capacity=512)
 ETHERSCAN_URL = "https://api.etherscan.io/v2/api"
 
 
@@ -20,6 +22,20 @@ class BlockchainNotConfigured(Exception):
 
 
 async def _etherscan_request(params: dict, client: httpx.AsyncClient) -> list:
+    started = time.monotonic()
+    try:
+        rows = await _request_rows(params, client)
+    except (BlockchainUnavailable, BlockchainNotConfigured) as exc:
+        event("blockchain_request_failed", action=params.get("action"),
+              error_type=type(exc).__name__,
+              duration_ms=round((time.monotonic() - started) * 1000, 2))
+        raise
+    event("blockchain_request_completed", action=params.get("action"), records=len(rows),
+          duration_ms=round((time.monotonic() - started) * 1000, 2))
+    return rows
+
+
+async def _request_rows(params: dict, client: httpx.AsyncClient) -> list:
     key = etherscan_api_key()
     if not key:
         raise BlockchainNotConfigured()
@@ -92,6 +108,17 @@ def transaction_key(tx: Transaction) -> tuple:
 
 
 async def get_transactions(address: str, page: int = 1, offset: int = 20) -> list[Transaction]:
+    if not etherscan_api_key():
+        raise BlockchainNotConfigured()
+    # Public Ethereum data only. Never store request identities or API keys.
+    key = (address.lower(), page, offset)
+    records = await transaction_cache.get_or_create(
+        key, lambda: _fetch_transactions(address, page, offset)
+    )
+    return [tx.model_copy(deep=True) for tx in records]
+
+
+async def _fetch_transactions(address: str, page: int, offset: int) -> list[Transaction]:
     # Reuse connections and preserve the existing pacing of provider requests.
     async with httpx.AsyncClient(timeout=20.0) as client:
         records = []

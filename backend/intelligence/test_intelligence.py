@@ -1,3 +1,5 @@
+import unittest
+
 from intelligence.behavioral_analysis import analyze_behavior
 
 
@@ -115,11 +117,22 @@ edges = [
 ]
 
 
-result = analyze_behavior(
-    wallets=wallets,
-    transactions=transactions,
-    edges=edges,
-)
+class BehaviorTests(unittest.TestCase):
+    def test_fan_out_and_intermediary(self):
+        result = analyze_behavior(wallets, transactions, edges)
+        indicators = {(item["type"], item["wallet"]): item for item in result["indicators"]}
+        self.assertEqual(indicators[("fan_out", "0xBBBB")]["count"], 3)
+        self.assertEqual(indicators[("intermediary", "0xBBBB")]["incoming_count"], 1)
+        self.assertEqual(result["metrics"]["wallets_analyzed"], 5)
+
+    def test_missing_and_self_edges_are_ignored(self):
+        result = analyze_behavior(wallets, [], [
+            {"from": "0xAAAA", "to": "0xAAAA"}, {"from": "0xAAAA"},
+            {"from": "0xAAAA", "to": "untraced"},
+        ])
+        self.assertEqual(result["indicators"], [])
+        self.assertTrue(all(row["unique_counterparties"] == 0 for row in result["wallet_metrics"]))
 
 
-print(result)
+if __name__ == "__main__":
+    unittest.main()
